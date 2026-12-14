@@ -1,8 +1,8 @@
-// Mock Data representing PostgreSQL tables: COURSES, LESSONS, QUESTIONS, QUESTION_OPTIONS
-// Empty by default as requested to allow users to add data themselves.
+import { PLDC_COURSE, PLDC_LESSONS, PLDC_QUESTIONS } from './data/pldc/index.js';
 
-export const COURSES = [];
+// Built-in initial data representing PostgreSQL tables: COURSES, LESSONS, QUESTIONS, QUESTION_OPTIONS
+export const COURSES = [PLDC_COURSE];
 
-export const LESSONS = [];
+export const LESSONS = [...PLDC_LESSONS];
 
-export const MOCK_QUESTIONS = [];
+export const MOCK_QUESTIONS = [...PLDC_QUESTIONS];

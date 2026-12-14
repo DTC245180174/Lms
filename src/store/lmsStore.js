@@ -1,11 +1,13 @@
 import { COURSES as initialCourses, LESSONS as initialLessons, MOCK_QUESTIONS as initialQuestions } from '../mockData';
+import { PLDC_PACK_ID } from '../data/pldc/index.js';
 
 // Keys for LocalStorage
 export const STORAGE_KEYS = {
   COURSES: 'lms_courses_v2',
   LESSONS: 'lms_lessons_v2',
   QUESTIONS: 'lms_questions_v2',
-  HISTORY: 'lms_history_v2'
+  HISTORY: 'lms_history_v2',
+  SEEDED_PACKS: 'lms_seeded_packs_v2'
 };
 
 // Clear legacy v1 mock cache if present in user's browser
@@ -16,8 +18,50 @@ try {
   localStorage.removeItem('lms_history_v1');
 } catch (e) {}
 
-// Initialize State from LocalStorage or empty arrays
+// Merge newly bundled built-in course packs once for returning users without overwriting existing user data
+function ensureBuiltInPacksSeeded() {
+  try {
+    const rawPacks = localStorage.getItem(STORAGE_KEYS.SEEDED_PACKS);
+    const seededPacks = rawPacks ? JSON.parse(rawPacks) : [];
+    if (Array.isArray(seededPacks) && seededPacks.includes(PLDC_PACK_ID)) {
+      return;
+    }
+
+    const readList = (key) => {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    };
+
+    const mergeById = (existing, incoming) => {
+      const base = Array.isArray(existing) ? existing : [];
+      const existingIds = new Set(base.map(item => item.id));
+      const missing = (incoming || []).filter(item => !existingIds.has(item.id));
+      return [...base, ...missing];
+    };
+
+    const existingCourses = readList(STORAGE_KEYS.COURSES);
+    const existingLessons = readList(STORAGE_KEYS.LESSONS);
+    const existingQuestions = readList(STORAGE_KEYS.QUESTIONS);
+
+    localStorage.setItem(STORAGE_KEYS.COURSES, JSON.stringify(mergeById(existingCourses, initialCourses)));
+    localStorage.setItem(STORAGE_KEYS.LESSONS, JSON.stringify(mergeById(existingLessons, initialLessons)));
+    localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(mergeById(existingQuestions, initialQuestions)));
+    localStorage.setItem(
+      STORAGE_KEYS.SEEDED_PACKS,
+      JSON.stringify([...(Array.isArray(seededPacks) ? seededPacks : []), PLDC_PACK_ID])
+    );
+  } catch (e) {}
+}
+
+// Initialize State from LocalStorage or built-in data
 export function getInitialCourses() {
+  ensureBuiltInPacksSeeded();
   const saved = localStorage.getItem(STORAGE_KEYS.COURSES);
   if (saved) {
     try { return JSON.parse(saved); } catch (e) {}
@@ -26,6 +70,7 @@ export function getInitialCourses() {
 }
 
 export function getInitialLessons() {
+  ensureBuiltInPacksSeeded();
   const saved = localStorage.getItem(STORAGE_KEYS.LESSONS);
   if (saved) {
     try { return JSON.parse(saved); } catch (e) {}
@@ -34,6 +79,7 @@ export function getInitialLessons() {
 }
 
 export function getInitialQuestions() {
+  ensureBuiltInPacksSeeded();
   const saved = localStorage.getItem(STORAGE_KEYS.QUESTIONS);
   if (saved) {
     try { return JSON.parse(saved); } catch (e) {}
