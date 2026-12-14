@@ -26,9 +26,8 @@ function shuffleArray(arr) {
 export default function QuizSystem({ courses, lessons, questions, customSession, onClearCustomSession }) {
   // Test Setup State
   const [selectedCourseId, setSelectedCourseId] = useState(courses[0]?.id || "");
-  const [selectedMode, setSelectedMode] = useState("TEST_15"); // TEST_15, TEST_30, TEST_60, REVIEW_LESSON, REVIEW_ALL
+  const [selectedMode, setSelectedMode] = useState("REVIEW_LESSON"); // REVIEW_LESSON, REVIEW_ALL
   const [selectedLessonId, setSelectedLessonId] = useState(lessons.find(l => l.courseId === courses[0]?.id)?.id || "");
-  const [selected30LessonIds, setSelected30LessonIds] = useState([]);
   const [shuffleReview, setShuffleReview] = useState(false);
   const [showInstantFeedback, setShowInstantFeedback] = useState(true);
 
@@ -58,10 +57,9 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
   const isReviewMode = !activeSessionMeta && (selectedMode === "REVIEW_LESSON" || selectedMode === "REVIEW_ALL");
   const selectedCourseQuestionCount = questions.filter(q => courseLessons.some(l => l.id === q.lessonId)).length;
 
-  // Keep selected30LessonIds synced when course or lessons change
+  // Keep selectedLessonId synced when course or lessons change
   useEffect(() => {
     const cLessons = lessons.filter(l => l.courseId === selectedCourseId);
-    setSelected30LessonIds(cLessons.slice(0, 3).map(l => l.id));
     if (cLessons.length > 0) {
       setSelectedLessonId(cLessons[0].id);
     }
@@ -97,7 +95,7 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
     return result.slice(0, count);
   };
 
-  const getDynamicQuestionsForTest = (courseId, mode, lessonId, chosen30LessonIds) => {
+  const getDynamicQuestionsForTest = (courseId, mode, lessonId) => {
     const sortedCourseLessons = lessons
       .filter(l => l.courseId === courseId)
       .sort((a, b) => (a.lessonNumber || 0) - (b.lessonNumber || 0));
@@ -111,7 +109,7 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
       let lessonQs = pool.filter(q => q.lessonId === lessonId);
       if (lessonQs.length === 0) lessonQs = pool;
       selectedList = shuffleReview ? shuffleArray(lessonQs) : [...lessonQs];
-    } else if (mode === "REVIEW_ALL") {
+    } else {
       const lessonOrderMap = new Map(courseLessonIds.map((id, idx) => [id, idx]));
       const orderedPool = [...pool].sort((a, b) => {
         const orderA = lessonOrderMap.has(a.lessonId) ? lessonOrderMap.get(a.lessonId) : 9999;
@@ -119,34 +117,6 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
         return orderA - orderB;
       });
       selectedList = shuffleReview ? shuffleArray(orderedPool) : orderedPool;
-    } else if (mode === "TEST_15") {
-      let lessonQs = pool.filter(q => q.lessonId === lessonId);
-      if (lessonQs.length === 0) lessonQs = pool;
-      selectedList = sampleRandom(lessonQs, 15);
-    } else if (mode === "TEST_30") {
-      const targetLessons = (chosen30LessonIds && chosen30LessonIds.length > 0)
-        ? chosen30LessonIds
-        : courseLessonIds.slice(0, 3);
-
-      let combinedPool = pool.filter(q => targetLessons.includes(q.lessonId));
-      if (combinedPool.length === 0) combinedPool = pool;
-
-      const perLessonCount = Math.ceil(30 / Math.max(1, targetLessons.length));
-      targetLessons.forEach(lId => {
-        let lQs = pool.filter(q => q.lessonId === lId);
-        if (lQs.length > 0) {
-          selectedList.push(...sampleRandom(lQs, perLessonCount));
-        }
-      });
-
-      if (selectedList.length < 30) {
-        const remainingNeeded = 30 - selectedList.length;
-        selectedList.push(...sampleRandom(combinedPool, remainingNeeded));
-      }
-      selectedList = shuffleArray(selectedList).slice(0, 30);
-    } else {
-      // TEST_60: 50 random questions from course bank
-      selectedList = sampleRandom(pool, 50);
     }
 
     return selectedList.map((q, idx) => ({
@@ -155,9 +125,9 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
     }));
   };
 
-  // Start Test Handler
+  // Start Review Handler
   const handleStartTest = () => {
-    const qs = getDynamicQuestionsForTest(selectedCourseId, selectedMode, selectedLessonId, selected30LessonIds);
+    const qs = getDynamicQuestionsForTest(selectedCourseId, selectedMode, selectedLessonId);
     setActiveQuestions(qs);
     setCurrentIndex(0);
     setUserAnswers({});
@@ -169,13 +139,7 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
     setShowLessonSelectModal(false);
     if (onClearCustomSession) onClearCustomSession();
 
-    const isUntimedReview = selectedMode === "REVIEW_LESSON" || selectedMode === "REVIEW_ALL";
-    let durationSeconds = 15 * 60;
-    if (isUntimedReview) durationSeconds = 0; // Count-up elapsed time for review modes
-    else if (selectedMode === "TEST_30") durationSeconds = 30 * 60;
-    else if (selectedMode === "TEST_60") durationSeconds = 60 * 60;
-
-    setTimeLeft(durationSeconds);
+    setTimeLeft(0); // Count-up elapsed time for review modes
     setIsTestActive(true);
   };
 
@@ -183,11 +147,9 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
   const handleInitiateStart = () => {
     if (courses.length === 0 || !selectedCourseId || questions.length === 0) return;
 
-    if (selectedMode === "TEST_60" || selectedMode === "REVIEW_ALL") {
-      // Whole course bank modes start directly
+    if (selectedMode === "REVIEW_ALL") {
       handleStartTest();
     } else {
-      // Test 15, Test 30, or Review 1 Lesson: Open floating popup modal to pick lessons
       if (courseLessons.length === 0) {
         handleStartTest();
         return;
@@ -674,116 +636,14 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
             )}
           </div>
 
-          {/* Step 2: Select Test Mode */}
+          {/* Step 2: Select Review Mode */}
           <div style={{ marginBottom: '2.5rem' }}>
             <div className="lms-step-header">
               <span className="lms-step-badge">2</span>
-              <span className="lms-step-title">Chọn Chế Độ Thi Thử & Ôn Tập</span>
+              <span className="lms-step-title">Chọn Chế Độ Ôn Tập</span>
             </div>
 
             <div className="lms-mode-grid">
-              {/* Mode 15 */}
-              <div
-                onClick={() => setSelectedMode("TEST_15")}
-                className={`lms-mode-item ${selectedMode === "TEST_15" ? 'selected' : ''}`}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem' }}>
-                  <div style={{
-                    width: '38px', height: '38px', borderRadius: '12px',
-                    background: selectedMode === "TEST_15" ? 'linear-gradient(135deg, #0084FF 0%, #0066CC 100%)' : '#e0f2fe',
-                    color: selectedMode === "TEST_15" ? '#fff' : '#0284c7',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center'
-                  }}>
-                    <Clock size={18} />
-                  </div>
-                  <span style={{
-                    fontSize: '0.72rem',
-                    fontWeight: 800,
-                    background: '#e0f2fe',
-                    color: '#0284c7',
-                    padding: '3px 9px',
-                    borderRadius: '9999px',
-                    border: '1px solid #bae6fd'
-                  }}>
-                    15 Phút
-                  </span>
-                </div>
-                <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.35rem' }}>
-                  Test 15 Phút Nhanh
-                </h4>
-                <p style={{ fontSize: '0.84rem', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
-                  15 câu hỏi ngẫu nhiên thuộc 1 Bài học cụ thể bạn chỉ định.
-                </p>
-              </div>
-
-              {/* Mode 30 */}
-              <div
-                onClick={() => setSelectedMode("TEST_30")}
-                className={`lms-mode-item ${selectedMode === "TEST_30" ? 'selected' : ''}`}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem' }}>
-                  <div style={{
-                    width: '38px', height: '38px', borderRadius: '12px',
-                    background: selectedMode === "TEST_30" ? 'linear-gradient(135deg, #0084FF 0%, #0066CC 100%)' : '#fef3c7',
-                    color: selectedMode === "TEST_30" ? '#fff' : '#d97706',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center'
-                  }}>
-                    <Layers size={18} />
-                  </div>
-                  <span style={{
-                    fontSize: '0.72rem',
-                    fontWeight: 800,
-                    background: '#fef3c7',
-                    color: '#d97706',
-                    padding: '3px 9px',
-                    borderRadius: '9999px',
-                    border: '1px solid #fde68a'
-                  }}>
-                    30 Phút
-                  </span>
-                </div>
-                <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.35rem' }}>
-                  Test 30 Phút (Tối đa 3 Bài)
-                </h4>
-                <p style={{ fontSize: '0.84rem', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
-                  30 câu hỏi ngẫu nhiên tổng hợp từ tối đa 3 Bài học bạn tự chọn.
-                </p>
-              </div>
-
-              {/* Mode 60 */}
-              <div
-                onClick={() => setSelectedMode("TEST_60")}
-                className={`lms-mode-item ${selectedMode === "TEST_60" ? 'selected' : ''}`}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem' }}>
-                  <div style={{
-                    width: '38px', height: '38px', borderRadius: '12px',
-                    background: selectedMode === "TEST_60" ? 'linear-gradient(135deg, #0084FF 0%, #0066CC 100%)' : '#ecfdf5',
-                    color: selectedMode === "TEST_60" ? '#fff' : '#059669',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center'
-                  }}>
-                    <Award size={18} />
-                  </div>
-                  <span style={{
-                    fontSize: '0.72rem',
-                    fontWeight: 800,
-                    background: '#ecfdf5',
-                    color: '#059669',
-                    padding: '3px 9px',
-                    borderRadius: '9999px',
-                    border: '1px solid #a7f3d0'
-                  }}>
-                    60 Phút
-                  </span>
-                </div>
-                <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', marginBottom: '0.35rem' }}>
-                  Test Cuối Kỳ Chuẩn
-                </h4>
-                <p style={{ fontSize: '0.84rem', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
-                  50 câu hỏi phủ khắp toàn bộ kho đề thi của Học phần.
-                </p>
-              </div>
-
               {/* Mode REVIEW_LESSON: Ôn Hết 1 Bài */}
               <div
                 onClick={() => setSelectedMode("REVIEW_LESSON")}
@@ -2448,7 +2308,7 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
         );
       })()}
 
-      {/* ── Modal Chọn Bài Học (Test 15p, Test 30p, hoặc Ôn Hết 1 Bài) ───── */}
+      {/* ── Modal Chọn Bài Học (Ôn Hết 1 Bài) ───── */}
       {showLessonSelectModal && (
         <div
           className="modal-backdrop"
@@ -2462,29 +2322,21 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
                   width: '40px',
                   height: '40px',
                   borderRadius: '12px',
-                  background: selectedMode === 'REVIEW_LESSON' ? '#eef2ff' : selectedMode === 'TEST_15' ? '#e0f2fe' : '#fef3c7',
-                  color: selectedMode === 'REVIEW_LESSON' ? '#4f46e5' : selectedMode === 'TEST_15' ? '#0284c7' : '#d97706',
+                  background: '#eef2ff',
+                  color: '#4f46e5',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0
                 }}>
-                  {selectedMode === 'REVIEW_LESSON' ? <BookOpen size={20} /> : selectedMode === 'TEST_15' ? <Clock size={20} /> : <Layers size={20} />}
+                  <BookOpen size={20} />
                 </div>
                 <div>
                   <h3 style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0f172a', margin: 0 }}>
-                    {selectedMode === 'REVIEW_LESSON'
-                      ? 'Chọn Bài Học (Ôn Hết 1 Bài)'
-                      : selectedMode === 'TEST_15'
-                      ? 'Chọn Bài Học (Test 15 Phút)'
-                      : 'Chọn Bài Học (Test 30 Phút)'}
+                    Chọn Bài Học (Ôn Hết 1 Bài)
                   </h3>
                   <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '2px 0 0 0' }}>
-                    {selectedMode === 'REVIEW_LESSON'
-                      ? 'Chọn 1 bài học để ôn toàn bộ câu hỏi của bài đó (không giới hạn thời gian)'
-                      : selectedMode === 'TEST_15'
-                      ? 'Chọn 1 bài học để nạp 15 câu hỏi ngẫu nhiên'
-                      : `Chọn từ 1 đến tối đa 3 bài học (${selected30LessonIds.length}/3 bài đã chọn)`}
+                    Chọn 1 bài học để ôn toàn bộ câu hỏi của bài đó (không giới hạn thời gian)
                   </p>
                 </div>
               </div>
@@ -2514,39 +2366,21 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
                   margin: '1.25rem 0'
                 }}>
                   {courseLessons.map((l) => {
-                    const isSinglePickMode = selectedMode === 'TEST_15' || selectedMode === 'REVIEW_LESSON';
-                    const isSelected = isSinglePickMode
-                      ? selectedLessonId === l.id
-                      : selected30LessonIds.includes(l.id);
-                    const isDisabled = selectedMode === 'TEST_30' && !isSelected && selected30LessonIds.length >= 3;
+                    const isSelected = selectedLessonId === l.id;
                     const lessonQCount = questions.filter(q => q.lessonId === l.id).length;
 
                     return (
                       <button
                         key={l.id}
                         type="button"
-                        disabled={isDisabled}
-                        onClick={() => {
-                          if (isSinglePickMode) {
-                            setSelectedLessonId(l.id);
-                          } else {
-                            setSelected30LessonIds(prev => {
-                              if (prev.includes(l.id)) {
-                                if (prev.length === 1) return prev; // Keep at least 1
-                                return prev.filter(id => id !== l.id);
-                              }
-                              if (prev.length >= 3) return prev;
-                              return [...prev, l.id];
-                            });
-                          }
-                        }}
+                        onClick={() => setSelectedLessonId(l.id)}
                         style={{
                           padding: '0.9rem 0.5rem',
                           borderRadius: '12px',
                           border: isSelected ? '2px solid #0084FF' : '1.5px solid #e2e8f0',
-                          backgroundColor: isSelected ? '#eff6ff' : isDisabled ? '#f8fafc' : '#ffffff',
-                          color: isSelected ? '#0084FF' : isDisabled ? '#94a3b8' : '#0f172a',
-                          cursor: isDisabled ? 'not-allowed' : 'pointer',
+                          backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
+                          color: isSelected ? '#0084FF' : '#0f172a',
+                          cursor: 'pointer',
                           display: 'flex',
                           flexDirection: 'column',
                           alignItems: 'center',
@@ -2554,7 +2388,6 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
                           gap: '4px',
                           transition: 'all 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
                           boxShadow: isSelected ? '0 4px 12px rgba(0, 132, 255, 0.16)' : 'none',
-                          opacity: isDisabled ? 0.4 : 1,
                           transform: isSelected ? 'scale(1.02)' : 'scale(1)'
                         }}
                         title={l.title}
@@ -2585,37 +2418,35 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
                   })}
                 </div>
 
-                {selectedMode === 'REVIEW_LESSON' && (
-                  <div style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.5rem',
-                    padding: '0.85rem 1rem',
-                    borderRadius: '12px',
-                    backgroundColor: '#f8fafc',
-                    border: '1px solid #e2e8f0',
-                    marginBottom: '1rem'
-                  }}>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.84rem', fontWeight: 700, color: '#334155', cursor: 'pointer' }}>
-                      <input
-                        type="checkbox"
-                        checked={shuffleReview}
-                        onChange={(e) => setShuffleReview(e.target.checked)}
-                        style={{ accentColor: '#4f46e5', width: '16px', height: '16px', cursor: 'pointer' }}
-                      />
-                      <span>Xáo trộn thứ tự câu hỏi</span>
-                    </label>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.84rem', fontWeight: 700, color: '#334155', cursor: 'pointer' }}>
-                      <input
-                        type="checkbox"
-                        checked={showInstantFeedback}
-                        onChange={(e) => setShowInstantFeedback(e.target.checked)}
-                        style={{ accentColor: '#059669', width: '16px', height: '16px', cursor: 'pointer' }}
-                      />
-                      <span>Hiện đáp án & giải thích ngay khi chọn</span>
-                    </label>
-                  </div>
-                )}
+                <div style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.5rem',
+                  padding: '0.85rem 1rem',
+                  borderRadius: '12px',
+                  backgroundColor: '#f8fafc',
+                  border: '1px solid #e2e8f0',
+                  marginBottom: '1rem'
+                }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.84rem', fontWeight: 700, color: '#334155', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={shuffleReview}
+                      onChange={(e) => setShuffleReview(e.target.checked)}
+                      style={{ accentColor: '#4f46e5', width: '16px', height: '16px', cursor: 'pointer' }}
+                    />
+                    <span>Xáo trộn thứ tự câu hỏi</span>
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.84rem', fontWeight: 700, color: '#334155', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={showInstantFeedback}
+                      onChange={(e) => setShowInstantFeedback(e.target.checked)}
+                      style={{ accentColor: '#059669', width: '16px', height: '16px', cursor: 'pointer' }}
+                    />
+                    <span>Hiện đáp án & giải thích ngay khi chọn</span>
+                  </label>
+                </div>
               </>
             )}
 
