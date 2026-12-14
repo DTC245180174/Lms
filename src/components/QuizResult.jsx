@@ -82,7 +82,7 @@ export default function QuizResult({ result, course, mode, onRetake }) {
         </h2>
 
         <p style={{ color: '#64748b', fontSize: '0.95rem', marginBottom: '2rem', fontWeight: 500 }}>
-          {course?.code} - {course?.title} • <span style={{ color: '#4f46e5', fontWeight: 700 }}>{mode === 'TEST_15' ? '15 Phút' : mode === 'TEST_30' ? '30 Phút' : mode === 'TEST_60' ? '60 Phút' : mode}</span>
+          {course?.code} - {course?.title} • <span style={{ color: '#4f46e5', fontWeight: 700 }}>{mode === 'TEST_15' ? '15 Phút' : mode === 'TEST_30' ? '30 Phút' : mode === 'TEST_60' ? '60 Phút' : mode === 'REVIEW_LESSON' ? 'Ôn Hết 1 Bài' : mode === 'REVIEW_ALL' ? 'Ôn Tất Cả Học Phần' : mode}</span>
         </p>
 
         {/* Big Score Gauge Badge */}
