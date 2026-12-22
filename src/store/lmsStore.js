@@ -1,5 +1,9 @@
-import { COURSES as initialCourses, LESSONS as initialLessons, MOCK_QUESTIONS as initialQuestions } from '../mockData';
-import { PLDC_PACK_ID } from '../data/pldc/index.js';
+import {
+  BUILT_IN_PACKS,
+  COURSES as initialCourses,
+  LESSONS as initialLessons,
+  MOCK_QUESTIONS as initialQuestions
+} from '../mockData';
 
 // Keys for LocalStorage
 export const STORAGE_KEYS = {
@@ -22,8 +26,11 @@ try {
 function ensureBuiltInPacksSeeded() {
   try {
     const rawPacks = localStorage.getItem(STORAGE_KEYS.SEEDED_PACKS);
-    const seededPacks = rawPacks ? JSON.parse(rawPacks) : [];
-    if (Array.isArray(seededPacks) && seededPacks.includes(PLDC_PACK_ID)) {
+    const parsedPacks = rawPacks ? JSON.parse(rawPacks) : [];
+    const seededPacks = Array.isArray(parsedPacks) ? parsedPacks : [];
+
+    const pendingPacks = BUILT_IN_PACKS.filter(pack => !seededPacks.includes(pack.packId));
+    if (pendingPacks.length === 0) {
       return;
     }
 
@@ -45,16 +52,22 @@ function ensureBuiltInPacksSeeded() {
       return [...base, ...missing];
     };
 
-    const existingCourses = readList(STORAGE_KEYS.COURSES);
-    const existingLessons = readList(STORAGE_KEYS.LESSONS);
-    const existingQuestions = readList(STORAGE_KEYS.QUESTIONS);
+    let courses = readList(STORAGE_KEYS.COURSES);
+    let lessons = readList(STORAGE_KEYS.LESSONS);
+    let questions = readList(STORAGE_KEYS.QUESTIONS);
 
-    localStorage.setItem(STORAGE_KEYS.COURSES, JSON.stringify(mergeById(existingCourses, initialCourses)));
-    localStorage.setItem(STORAGE_KEYS.LESSONS, JSON.stringify(mergeById(existingLessons, initialLessons)));
-    localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(mergeById(existingQuestions, initialQuestions)));
+    for (const pack of pendingPacks) {
+      courses = mergeById(courses, pack.courses);
+      lessons = mergeById(lessons, pack.lessons);
+      questions = mergeById(questions, pack.questions);
+    }
+
+    localStorage.setItem(STORAGE_KEYS.COURSES, JSON.stringify(courses));
+    localStorage.setItem(STORAGE_KEYS.LESSONS, JSON.stringify(lessons));
+    localStorage.setItem(STORAGE_KEYS.QUESTIONS, JSON.stringify(questions));
     localStorage.setItem(
       STORAGE_KEYS.SEEDED_PACKS,
-      JSON.stringify([...(Array.isArray(seededPacks) ? seededPacks : []), PLDC_PACK_ID])
+      JSON.stringify([...seededPacks, ...pendingPacks.map(p => p.packId)])
     );
   } catch (e) {}
 }
@@ -173,5 +186,5 @@ export function clearAllStorageData() {
   localStorage.removeItem(STORAGE_KEYS.LESSONS);
   localStorage.removeItem(STORAGE_KEYS.QUESTIONS);
   localStorage.removeItem(STORAGE_KEYS.HISTORY);
+  localStorage.removeItem(STORAGE_KEYS.SEEDED_PACKS);
 }
-

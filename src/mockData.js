@@ -1,8 +1,24 @@
-import { PLDC_COURSE, PLDC_LESSONS, PLDC_QUESTIONS } from './data/pldc/index.js';
+import { PLDC_PACK_ID, PLDC_COURSE, PLDC_LESSONS, PLDC_QUESTIONS } from './data/pldc/index.js';
+import { SINHLY_PACK_ID, SINHLY_COURSE, SINHLY_LESSONS, SINHLY_QUESTIONS } from './data/sinhly/index.js';
+
+export const BUILT_IN_PACKS = [
+  {
+    packId: PLDC_PACK_ID,
+    courses: [PLDC_COURSE],
+    lessons: PLDC_LESSONS,
+    questions: PLDC_QUESTIONS
+  },
+  {
+    packId: SINHLY_PACK_ID,
+    courses: [SINHLY_COURSE],
+    lessons: SINHLY_LESSONS,
+    questions: SINHLY_QUESTIONS
+  }
+];
 
 // Built-in initial data representing PostgreSQL tables: COURSES, LESSONS, QUESTIONS, QUESTION_OPTIONS
-export const COURSES = [PLDC_COURSE];
+export const COURSES = [PLDC_COURSE, SINHLY_COURSE];
 
-export const LESSONS = [...PLDC_LESSONS];
+export const LESSONS = [...PLDC_LESSONS, ...SINHLY_LESSONS];
 
-export const MOCK_QUESTIONS = [...PLDC_QUESTIONS];
+export const MOCK_QUESTIONS = [...PLDC_QUESTIONS, ...SINHLY_QUESTIONS];
