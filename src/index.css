@@ -80,6 +80,7 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -94,7 +95,7 @@ body {
   letter-spacing: -0.2px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overscroll-behavior-y: none;
+  overflow-x: clip;
 }
 
 body.modal-open {
@@ -1333,10 +1334,10 @@ button, input, select, textarea, optgroup {
 
 /* ── Mobile Zero-Waste Question Card Layout (<= 768px) ── */
 @media (max-width: 768px) {
-  /* Kill double-nested container padding during active quiz */
+  /* Clean top gap below floating navbar + generous bottom clearance above fixed bottom bar */
   .app-main-content.is-quiz-session {
-    padding-top: 62px !important;
-    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-top: 68px !important;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   .page-content-container.is-quiz-session {
@@ -1501,5 +1502,54 @@ button, input, select, textarea, optgroup {
     flex: 1;
     min-height: 44px;
     justify-content: center;
+  }
+}
+
+/* ── True Viewport-Fixed Mobile Quiz Bar (Portaled to document.body) ── */
+.quiz-mobile-fixed-bar {
+  display: none;
+}
+
+.quiz-main-card {
+  touch-action: pan-y;
+}
+
+@media (max-width: 1024px) {
+  .quiz-desktop-footer {
+    display: none !important;
+  }
+
+  .quiz-mobile-fixed-bar {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 950;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom, 0px)) 0.75rem;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(226, 232, 240, 0.95);
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+  }
+
+  .quiz-mobile-fixed-bar .quiz-mbar-btn {
+    flex: 1;
+    min-height: 44px;
+    padding: 0.55rem 0.7rem !important;
+    font-size: 0.86rem !important;
+    border-radius: 12px !important;
+    justify-content: center;
+  }
+
+  .quiz-mobile-fixed-bar .quiz-mbar-submit {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0.55rem 0.95rem !important;
+    font-size: 0.85rem !important;
+    border-radius: 12px !important;
   }
 }

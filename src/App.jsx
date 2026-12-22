@@ -33,11 +33,10 @@ export default function App() {
   return (
     <div style={{
       position: 'relative',
-      minHeight: '100vh',
+      minHeight: '100dvh',
       backgroundColor: '#ffffff',
       display: 'flex',
-      flexDirection: 'column',
-      overflowX: 'hidden'
+      flexDirection: 'column'
     }}>
       {/* ── Global Ambient Radial Glow Spotlights ───────────────────────── */}
       <div className="assist-ambient-aura-1" />

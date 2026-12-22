@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import {
   Clock, Flag, CheckCircle, ArrowLeft, ArrowRight, Award, AlertTriangle,
@@ -838,7 +839,7 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
         </div>
       ) : (
         /* Examination Layout */
-        <div className="quiz-layout-grid animate-fade-in">
+        <div className="quiz-layout-grid">
           
           {/* Main Question Box */}
           <div
@@ -1577,8 +1578,8 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
               </div>
             )}
 
-            {/* Bottom Nav Controls (Sticky bar on mobile/tablet) */}
-            <div className="quiz-action-footer" style={{
+            {/* Desktop Bottom Nav Controls */}
+            <div className="quiz-desktop-footer" style={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -1597,17 +1598,6 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
                 >
                   <ArrowLeft size={16} /> Câu Trước
                 </button>
-
-                {currentIndex < activeQuestions.length - 1 && (
-                  <button
-                    onClick={() => setShowSubmitConfirmModal(true)}
-                    className="btn-success quiz-mobile-submit-btn"
-                    style={{ padding: '0.75rem 1rem', flex: '0 0 auto' }}
-                    title="Nộp bài"
-                  >
-                    <CheckCircle size={16} /> Nộp
-                  </button>
-                )}
 
                 {currentIndex < activeQuestions.length - 1 ? (
                   <button
@@ -1628,10 +1618,55 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
                 )}
               </div>
 
-              <div className="quiz-footer-answered-text" style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>
                 Đã trả lời <strong style={{ color: '#4f46e5' }}>{answeredCount}</strong> / {activeQuestions.length} câu
               </div>
             </div>
+
+            {/* Mobile/Tablet True Viewport-Fixed Bottom Bar via Portal to document.body */}
+            {typeof document !== 'undefined' && createPortal(
+              <div className="quiz-mobile-fixed-bar">
+                <button
+                  type="button"
+                  disabled={currentIndex === 0}
+                  onClick={() => setCurrentIndex(prev => prev - 1)}
+                  className="btn-secondary quiz-mbar-btn"
+                  style={{ opacity: currentIndex === 0 ? 0.45 : 1 }}
+                >
+                  <ArrowLeft size={16} /> Câu Trước
+                </button>
+
+                {currentIndex < activeQuestions.length - 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowSubmitConfirmModal(true)}
+                    className="btn-success quiz-mbar-submit"
+                    title="Nộp bài"
+                  >
+                    <CheckCircle size={16} /> Nộp
+                  </button>
+                )}
+
+                {currentIndex < activeQuestions.length - 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setCurrentIndex(prev => prev + 1)}
+                    className="btn-primary quiz-mbar-btn"
+                  >
+                    Câu Tiếp <ArrowRight size={16} />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowSubmitConfirmModal(true)}
+                    className="btn-success quiz-mbar-btn"
+                  >
+                    Nộp Bài <CheckCircle size={16} />
+                  </button>
+                )}
+              </div>,
+              document.body
+            )}
           </div>
 
           {/* Right Sidebar: Timer & Question Matrix */}
