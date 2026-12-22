@@ -65,7 +65,7 @@ export default function App() {
       />
 
       {/* ── Main Content Area with Adaptive Top Padding for Floating Navbar ─ */}
-      <main className={`app-main-content ${activeTab === 'home' ? 'is-home' : ''}`}>
+      <main className={`app-main-content ${activeTab === 'home' ? 'is-home' : ''} ${activeTab === 'quiz' && isQuizSessionActive ? 'is-quiz-session' : ''}`}>
         {/* ── Tab: Assist. AI Landing Page (Home) ─────────────────────────── */}
         {activeTab === 'home' && (
           <AssistHero
@@ -78,7 +78,7 @@ export default function App() {
 
         {/* ── Tab: Ôn Luyện & Thi ────────────────────────────────────────── */}
         {activeTab === 'quiz' && (
-          <div className="page-content-container" style={{ maxWidth: '1280px', margin: '0 auto', padding: '1rem 1.5rem' }}>
+          <div className={`page-content-container ${isQuizSessionActive ? 'is-quiz-session' : ''}`} style={{ maxWidth: '1280px', margin: '0 auto', padding: '1rem 1.5rem' }}>
             <QuizSystem
               courses={courses}
               lessons={lessons}
@@ -118,7 +118,7 @@ export default function App() {
       </main>
 
       {/* Modern Premium Footer */}
-      <footer className="app-footer" style={{
+      <footer className={`app-footer ${activeTab === 'quiz' && isQuizSessionActive ? 'hide-on-mobile-quiz' : ''}`} style={{
         position: 'relative',
         zIndex: 10,
         backgroundColor: 'rgba(255, 255, 255, 0.85)',

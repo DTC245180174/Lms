@@ -734,8 +734,8 @@ export default function CourseManager({ courses, setCourses, lessons, setLessons
       {modal?.type === 'question' && (
         <ModalWrapper title={modal.mode === 'add' ? 'Thêm Câu Hỏi Mới' : 'Chỉnh Sửa Câu Hỏi'} onClose={() => setModal(null)} wide>
           <FormField label="Dạng câu hỏi">
-            <select value={editForm.type || 'SINGLE_CHOICE'}
-              onChange={e => handleTypeChange(e.target.value)} style={{ ...inputStyle, width: 'auto' }}>
+            <select className="modal-input" value={editForm.type || 'SINGLE_CHOICE'}
+              onChange={e => handleTypeChange(e.target.value)} style={{ ...inputStyle, width: '100%' }}>
               <option value="SINGLE_CHOICE">Trắc nghiệm 1 đáp án (A/B/C/D)</option>
               <option value="MULTI_CHOICE">Trắc nghiệm nhiều đáp án</option>
               <option value="TRUE_FALSE">Đúng / Sai (1/2/3/4)</option>
@@ -774,13 +774,14 @@ export default function CourseManager({ courses, setCourses, lessons, setLessons
           <FormField label={editForm.type === 'TRUE_FALSE' ? 'Các phát biểu (chọn Đúng / Sai)' : 'Các lựa chọn đáp án'}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {(editForm.options || []).map((opt, idx) => (
-                <div key={opt.id || idx} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem', backgroundColor: opt.isCorrect ? '#ecfdf5' : '#f8fafc', border: opt.isCorrect ? '1.5px solid #10b981' : '1px solid #e2e8f0', borderRadius: '8px' }}>
-                  <span style={{ fontWeight: 800, fontSize: '0.85rem', color: '#475569', minWidth: '18px' }}>{opt.key}.</span>
+                <div key={opt.id || idx} className="cm-option-editor-row" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', padding: '0.45rem 0.5rem', backgroundColor: opt.isCorrect ? '#ecfdf5' : '#f8fafc', border: opt.isCorrect ? '1.5px solid #10b981' : '1px solid #e2e8f0', borderRadius: '10px' }}>
+                  <span style={{ fontWeight: 800, fontSize: '0.84rem', color: '#475569', minWidth: '18px', textAlign: 'center' }}>{opt.key}</span>
                   <input
+                    className="cm-option-input"
                     value={opt.text}
                     onChange={e => updateOption(idx, 'text', e.target.value)}
                     placeholder={`Nội dung lựa chọn ${opt.key}...`}
-                    style={{ flex: 1, padding: '5px 8px', borderRadius: '5px', border: '1px solid #cbd5e1', fontSize: '0.875rem' }}
+                    style={{ flex: 1, minWidth: 0, padding: '7px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.9rem', backgroundColor: '#ffffff' }}
                   />
                   {editForm.type === 'TRUE_FALSE' ? (
                     <div style={{ display: 'flex', gap: '0.3rem' }}>
@@ -965,41 +966,29 @@ export default function CourseManager({ courses, setCourses, lessons, setLessons
 function ModalWrapper({ title, onClose, children, wide = false }) {
   return (
     <div
-      className="modal-backdrop"
+      className="modal-backdrop cm-modal-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="modal-content"
+        className={`modal-content cm-modal-card ${wide ? 'is-wide' : ''}`}
         style={{
-          padding: '2rem 2.25rem',
           width: '100%',
           maxWidth: wide ? '720px' : '520px',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', paddingBottom: '0.85rem', borderBottom: '1.5px solid #f1f5f9' }}>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', margin: 0 }}>{title}</h3>
+        <div className="cm-modal-header">
+          <h3 className="cm-modal-title">{title}</h3>
           <button
             onClick={onClose}
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '10px',
-              border: 'none',
-              cursor: 'pointer',
-              backgroundColor: '#f1f5f9',
-              color: '#64748b',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'all 0.15s ease'
-            }}
+            className="modal-close-btn"
+            aria-label="Đóng"
           >
             <X size={18} />
           </button>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>{children}</div>
+        <div className="cm-modal-body">{children}</div>
       </div>
     </div>
   );
@@ -1019,7 +1008,7 @@ function FormField({ label, required, children }) {
 
 function ModalActions({ onCancel, onSave, saveLabel }) {
   return (
-    <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', paddingTop: '0.5rem', borderTop: '1px solid #e2e8f0', marginTop: '0.5rem' }}>
+    <div className="cm-modal-actions">
       <button onClick={onCancel} className="btn-secondary">Hủy bỏ</button>
       <button onClick={onSave} className="btn-primary"><Save size={15} /> {saveLabel}</button>
     </div>

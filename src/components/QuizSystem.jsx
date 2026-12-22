@@ -504,7 +504,7 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
   const currentCourseStats = calculateCourseStats(selectedCourseId, history);
 
   return (
-    <div className="lms-page-container">
+    <div className={`lms-page-container ${isTestActive ? 'is-quiz-session' : ''}`}>
       {!isTestActive ? (
         <div className="animate-fade-in">
           
@@ -873,118 +873,72 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
               </div>
             )}
 
-            {/* Review Mode Banner */}
+            {/* Review Mode Banner (compact single line on mobile, full banner on desktop) */}
             {isReviewMode && (
-              <div style={{
-                marginBottom: '1.25rem',
-                padding: '0.85rem 1.15rem',
-                backgroundColor: '#eef2ff',
-                border: '1.5px solid #c7d2fe',
-                borderRadius: '12px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '0.75rem'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                  {selectedMode === 'REVIEW_ALL' ? <Sparkles size={18} color="#7c3aed" /> : <BookOpen size={18} color="#4f46e5" />}
-                  <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#3730a3' }}>
+              <div className="quiz-review-banner">
+                <div className="quiz-review-banner-title">
+                  {selectedMode === 'REVIEW_ALL' ? <Sparkles size={15} color="#7c3aed" style={{ flexShrink: 0 }} /> : <BookOpen size={15} color="#4f46e5" style={{ flexShrink: 0 }} />}
+                  <span>
+                    {activeCourse?.code ? `${activeCourse.code} • ` : ''}
                     {selectedMode === 'REVIEW_ALL'
-                      ? `Chế độ Ôn Tất Cả Học Phần (${activeQuestions.length} câu)`
-                      : `Chế độ Ôn Hết Bài ${lessons.find(l => l.id === selectedLessonId)?.lessonNumber || ''} (${activeQuestions.length} câu)`}
+                      ? `Ôn tất cả (${activeQuestions.length} câu)`
+                      : `Ôn hết Bài ${lessons.find(l => l.id === selectedLessonId)?.lessonNumber || ''} (${activeQuestions.length} câu)`}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowInstantFeedback(prev => !prev)}
-                  style={{
-                    padding: '5px 12px',
-                    borderRadius: '9999px',
-                    border: showInstantFeedback ? '1.5px solid #a7f3d0' : '1.5px solid #cbd5e1',
-                    backgroundColor: showInstantFeedback ? '#ecfdf5' : '#ffffff',
-                    color: showInstantFeedback ? '#047857' : '#64748b',
-                    fontSize: '0.78rem',
-                    fontWeight: 800,
-                    cursor: 'pointer'
-                  }}
+                  className={`quiz-instant-toggle ${showInstantFeedback ? 'on' : ''}`}
                 >
-                  {showInstantFeedback ? '✓ Hiện đáp án ngay: Bật' : 'Hiện đáp án ngay: Tắt'}
+                  {showInstantFeedback ? '✓ Xem đáp án: Bật' : 'Xem đáp án: Tắt'}
                 </button>
               </div>
             )}
 
             {/* Question Progress Header Bar */}
-            <div style={{ marginBottom: '1.5rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '1.25rem' }}>
-              
+            <div className="quiz-question-header">
               {/* Dynamic Progress Bar */}
-              <div style={{ height: '6px', backgroundColor: '#f1f5f9', borderRadius: '9999px', marginBottom: '1rem', overflow: 'hidden' }}>
-                <div style={{
-                  height: '100%',
-                  borderRadius: '9999px',
-                  background: 'var(--primary-gradient)',
-                  width: `${progressPercent}%`,
-                  transition: 'width 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
-                }} />
+              <div className="quiz-progress-track">
+                <div
+                  className="quiz-progress-fill"
+                  style={{ width: `${progressPercent}%` }}
+                />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', flexWrap: 'wrap' }}>
+              <div className="quiz-header-controls">
+                <div className="quiz-header-left">
                   {/* Tap to open Question Map Modal on Mobile */}
                   <button
+                    type="button"
                     onClick={() => setShowMobileMatrixModal(true)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      fontSize: '0.85rem',
-                      fontWeight: 800,
-                      color: '#ffffff',
-                      background: 'var(--primary-gradient)',
-                      padding: '5px 12px',
-                      borderRadius: '8px',
-                      border: 'none',
-                      boxShadow: '0 2px 6px rgba(79, 70, 229, 0.3)',
-                      cursor: 'pointer'
-                    }}
+                    className="quiz-counter-pill"
                     title="Bấm để mở Ma trận toàn bộ câu hỏi"
                   >
-                    <span>Câu {currentIndex + 1} / {activeQuestions.length}</span>
-                    <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>▾</span>
+                    <span>Câu {currentIndex + 1}/{activeQuestions.length}</span>
+                    <span style={{ fontSize: '0.72rem', opacity: 0.9 }}>▾</span>
                   </button>
 
                   <span className="quiz-mobile-inline-timer" title="Thời gian ôn tập">
-                    <Clock size={14} /> {formatTime(timeLeft)}
+                    <Clock size={13} /> {formatTime(timeLeft)}
                   </span>
 
-                  <span style={{ fontSize: '0.825rem', color: '#64748b', fontWeight: 600 }}>
-                    {currentQ.type === 'SINGLE_CHOICE' ? 'Dạng 1: 1 đáp án' :
-                      currentQ.type === 'MULTI_CHOICE' ? 'Dạng 1: Nhiều đáp án' :
-                        currentQ.type === 'TRUE_FALSE' ? 'Dạng 2: Đúng / Sai' : 'Dạng 3: Kéo thả'}
+                  <span className={`quiz-type-label ${currentQ.type === 'SINGLE_CHOICE' ? 'hide-on-mobile' : ''}`}>
+                    {currentQ.type === 'SINGLE_CHOICE' ? '1 đáp án' :
+                      currentQ.type === 'MULTI_CHOICE' ? 'Nhiều đáp án' :
+                        currentQ.type === 'TRUE_FALSE' ? 'Đúng / Sai' : 'Kéo thả'}
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <div className="quiz-header-right">
                   <button
+                    type="button"
                     onClick={() => toggleFlag(currentQ.instanceId)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      padding: '6px 12px',
-                      borderRadius: '10px',
-                      border: flaggedQuestions[currentQ.instanceId] ? '1.5px solid #fde68a' : '1.5px solid #e2e8f0',
-                      backgroundColor: flaggedQuestions[currentQ.instanceId] ? '#fffbeb' : '#ffffff',
-                      color: flaggedQuestions[currentQ.instanceId] ? '#b45309' : '#64748b',
-                      fontSize: '0.82rem',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                      boxShadow: flaggedQuestions[currentQ.instanceId] ? '0 2px 8px rgba(245, 158, 11, 0.2)' : 'none'
-                    }}
+                    className={`quiz-flag-btn ${flaggedQuestions[currentQ.instanceId] ? 'flagged' : ''}`}
+                    aria-label="Đánh dấu câu hỏi"
+                    title={flaggedQuestions[currentQ.instanceId] ? 'Bỏ đánh dấu' : 'Đánh dấu xem lại'}
                   >
                     <Bookmark size={15} fill={flaggedQuestions[currentQ.instanceId] ? '#b45309' : 'none'} />
-                    <span>{flaggedQuestions[currentQ.instanceId] ? 'Đã đánh dấu' : 'Đánh dấu'}</span>
+                    <span className="quiz-flag-label">{flaggedQuestions[currentQ.instanceId] ? 'Đã đánh dấu' : 'Đánh dấu'}</span>
                   </button>
                 </div>
               </div>
@@ -1010,7 +964,7 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
               const revealNow = isReviewMode && showInstantFeedback && !isMulti && currentAns.length > 0;
 
               return (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
+                <div className="quiz-options-list" style={{ display: 'flex', flexDirection: 'column', gap: '0.875rem' }}>
                   {(currentQ.options || []).map(opt => {
                     const isSelected = currentAns.includes(opt.id);
                     const isRightOpt = revealNow && opt.isCorrect;
@@ -1074,16 +1028,7 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
                   })}
 
                   {revealNow && currentQ.explanation && (
-                    <div style={{
-                      marginTop: '0.35rem',
-                      padding: '0.95rem 1.15rem',
-                      borderRadius: '12px',
-                      backgroundColor: '#f8fafc',
-                      border: '1.5px solid #e2e8f0',
-                      fontSize: '0.88rem',
-                      color: '#334155',
-                      lineHeight: 1.6
-                    }}>
+                    <div className="quiz-explanation-box">
                       <strong style={{ color: '#4f46e5' }}>Giải thích: </strong>
                       {currentQ.explanation}
                     </div>
@@ -1631,10 +1576,6 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
 
               </div>
             )}
-
-            <div className="quiz-swipe-hint">
-              Vuốt trái / phải để chuyển câu nhanh • Bấm "Câu {currentIndex + 1}/{activeQuestions.length}" để mở bảng câu hỏi
-            </div>
 
             {/* Bottom Nav Controls (Sticky bar on mobile/tablet) */}
             <div className="quiz-action-footer" style={{

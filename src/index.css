@@ -799,9 +799,13 @@ button, input, select, textarea, optgroup {
     height: 34px;
     font-size: 0.9rem;
   }
-  /* Page Container Responsive */
+  /* Page Container Responsive — eliminate double-nested mobile gutters */
   .page-content-container {
-    padding: 1rem 0.75rem !important;
+    padding: 0.35rem 0.45rem !important;
+  }
+
+  .lms-page-container {
+    padding: 4px 0.25rem 24px 0.25rem !important;
   }
 
   /* Manager Stats Responsive Grid */
@@ -1134,5 +1138,368 @@ button, input, select, textarea, optgroup {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   COMPACT MODERN QUIZ QUESTION FORM & COURSE MANAGER MODAL (MOBILE FIRST)
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.quiz-review-banner {
+  margin-bottom: 1rem;
+  padding: 0.65rem 0.95rem;
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.quiz-review-banner-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #3730a3;
+  min-width: 0;
+}
+
+.quiz-review-banner-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quiz-instant-toggle {
+  padding: 5px 11px;
+  border-radius: 9999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.quiz-instant-toggle.on {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.quiz-question-header {
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.95rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.quiz-progress-track {
+  height: 5px;
+  background: #f1f5f9;
+  border-radius: 9999px;
+  margin-bottom: 0.85rem;
+  overflow: hidden;
+}
+
+.quiz-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--primary-gradient);
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.quiz-header-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.quiz-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.quiz-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.quiz-counter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: var(--primary-gradient);
+  padding: 5px 11px;
+  border-radius: 9px;
+  border: none;
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.quiz-type-label {
+  font-size: 0.78rem;
+  color: #64748b;
+  font-weight: 700;
+  background: #f1f5f9;
+  padding: 4px 9px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+
+.quiz-flag-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 5px 11px;
+  border-radius: 9px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.quiz-flag-btn.flagged {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.quiz-explanation-box {
+  margin-top: 0.25rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 3.5px solid #4f46e5;
+  font-size: 0.86rem;
+  color: #334155;
+  line-height: 1.55;
+}
+
+/* Course Manager Modal Desktop Defaults */
+.cm-modal-card {
+  padding: 1.65rem 1.85rem;
+}
+
+.cm-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1.5px solid #f1f5f9;
+}
+
+.cm-modal-title {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.cm-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.cm-modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e2e8f0;
+  margin-top: 0.25rem;
+}
+
+/* ── Mobile Zero-Waste Question Card Layout (<= 768px) ── */
+@media (max-width: 768px) {
+  /* Kill double-nested container padding during active quiz */
+  .app-main-content.is-quiz-session {
+    padding-top: 62px !important;
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .page-content-container.is-quiz-session {
+    padding: 0.35rem 0.45rem !important;
+  }
+
+  .lms-page-container.is-quiz-session {
+    padding: 0 !important;
+  }
+
+  .app-footer.hide-on-mobile-quiz {
+    display: none !important;
+  }
+
+  /* Compact, crisp card using ~97% viewport width with minimal top chrome */
+  .quiz-main-card {
+    padding: 0.85rem 0.85rem 1rem 0.85rem !important;
+    border-radius: 16px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
+    margin-bottom: 0.5rem !important;
+  }
+
+  .quiz-review-banner {
+    margin-bottom: 0.6rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 10px;
+    gap: 0.4rem;
+  }
+
+  .quiz-review-banner-title {
+    font-size: 0.76rem;
+  }
+
+  .quiz-instant-toggle {
+    padding: 4px 9px;
+    font-size: 0.72rem;
+  }
+
+  .quiz-question-header {
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.65rem;
+  }
+
+  .quiz-progress-track {
+    height: 4px;
+    margin-bottom: 0.6rem;
+  }
+
+  .quiz-counter-pill {
+    padding: 4px 9px;
+    font-size: 0.8rem;
+  }
+
+  .quiz-mobile-inline-timer {
+    padding: 4px 8px;
+    font-size: 0.76rem;
+  }
+
+  .quiz-type-label.hide-on-mobile {
+    display: none !important;
+  }
+
+  .quiz-flag-btn {
+    padding: 5px 8px;
+  }
+
+  .quiz-flag-label {
+    display: none;
+  }
+
+  .quiz-question-statement {
+    font-size: 0.98rem !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    line-height: 1.5 !important;
+    margin-bottom: 0.85rem !important;
+  }
+
+  .quiz-options-list {
+    gap: 0.55rem !important;
+  }
+
+  .option-card {
+    padding: 0.75rem 0.8rem !important;
+    gap: 0.65rem !important;
+    border-radius: 12px !important;
+    min-height: 48px;
+  }
+
+  .option-key-badge {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 0.8rem !important;
+    border-radius: 8px !important;
+  }
+
+  .quiz-option-text {
+    font-size: 0.9rem !important;
+    line-height: 1.45 !important;
+  }
+
+  .quiz-explanation-box {
+    padding: 0.65rem 0.8rem;
+    font-size: 0.82rem;
+    line-height: 1.48;
+  }
+
+  /* Compact Sticky Quiz Bottom Bar */
+  .quiz-action-footer {
+    padding: 0.55rem 0.65rem calc(0.55rem + env(safe-area-inset-bottom, 0px)) 0.65rem !important;
+  }
+
+  .quiz-action-footer .btn-group {
+    gap: 0.45rem !important;
+  }
+
+  .quiz-action-footer .btn-group button {
+    min-height: 44px;
+    font-size: 0.85rem !important;
+    padding: 0.55rem 0.65rem !important;
+  }
+
+  /* Sleek Course Manager Question Form Modal on Mobile (Bottom Sheet style, zero wasted margins) */
+  .cm-modal-backdrop {
+    padding: 0 !important;
+    align-items: flex-end !important;
+  }
+
+  .cm-modal-card {
+    padding: 1rem 0.9rem calc(1rem + env(safe-area-inset-bottom, 0px)) 0.9rem !important;
+    border-radius: 20px 20px 0 0 !important;
+    max-height: 92vh !important;
+    border-bottom: none !important;
+  }
+
+  .cm-modal-header {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.6rem;
+  }
+
+  .cm-modal-title {
+    font-size: 1.02rem;
+  }
+
+  .cm-modal-body {
+    gap: 0.75rem;
+  }
+
+  .cm-option-input {
+    font-size: 16px !important; /* Prevent iOS auto-zoom */
+    padding: 8px 10px !important;
+  }
+
+  .cm-modal-actions {
+    flex-direction: row;
+    gap: 0.5rem;
+    padding-top: 0.65rem;
+  }
+
+  .cm-modal-actions button {
+    flex: 1;
+    min-height: 44px;
+    justify-content: center;
   }
 }
