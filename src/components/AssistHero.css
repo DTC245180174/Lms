@@ -923,3 +923,41 @@
   }
 }
 
+/* ── Mobile GPU Performance Optimization (60fps smooth scrolling) ── */
+@media (max-width: 768px) {
+  .assist-ambient-aura-1,
+  .assist-ambient-aura-2,
+  .assist-ambient-aura-3 {
+    animation: none !important;
+    filter: none !important;
+    opacity: 0.45;
+    transform: none !important;
+  }
+
+  .assist-nav-inner {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .assist-mobile-drawer {
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    width: min(82vw, 300px);
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    will-change: transform;
+  }
+
+  .assist-mobile-drawer-overlay {
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+
+  .assist-floating-badge {
+    animation: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(255, 255, 255, 0.95);
+  }
+}

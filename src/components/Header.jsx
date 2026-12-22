@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
-import { ArrowRight, Menu, X, ChevronDown, Play } from 'lucide-react';
+import { ArrowRight, X, ChevronDown, Play, Home, BookOpen, Layers, Upload } from 'lucide-react';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 const NAV_TABS = [
-  { id: 'home', label: 'Trang Chủ' },
-  { id: 'quiz', label: 'Ôn Luyện & Thi' },
-  { id: 'manage', label: 'Quản Lý Nội Dung' },
-  { id: 'admin', label: 'Bóc Tách File' },
+  { id: 'home', label: 'Trang Chủ', shortLabel: 'Trang chủ', Icon: Home },
+  { id: 'quiz', label: 'Ôn Luyện & Thi', shortLabel: 'Ôn tập', Icon: BookOpen },
+  { id: 'manage', label: 'Quản Lý Nội Dung', shortLabel: 'Học phần', Icon: Layers },
+  { id: 'admin', label: 'Bóc Tách File', shortLabel: 'Bóc tách', Icon: Upload },
 ];
 
-export default function Header({ activeTab, setActiveTab, onOpenGuide }) {
+export default function Header({ activeTab, setActiveTab, onOpenGuide, hideMobileBottomNav = false }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useBodyScrollLock(mobileMenuOpen);
 
   return (
     <>
@@ -73,7 +76,7 @@ export default function Header({ activeTab, setActiveTab, onOpenGuide }) {
             </div>
           </div>
 
-          {/* Center: Desktop Clean Typography Navigation Links (Style như mẫu reference) */}
+          {/* Center: Desktop Clean Typography Navigation Links */}
           <nav className="desktop-nav-tabs" style={{
             display: 'flex',
             alignItems: 'center',
@@ -96,7 +99,7 @@ export default function Header({ activeTab, setActiveTab, onOpenGuide }) {
                     fontWeight: isActive ? 600 : 500,
                     color: isActive ? '#0f172a' : 'rgba(15, 23, 42, 0.65)',
                     cursor: 'pointer',
-                    transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                    transition: 'color 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '4px',
@@ -118,7 +121,6 @@ export default function Header({ activeTab, setActiveTab, onOpenGuide }) {
                   {tab.id === 'quiz' && (
                     <ChevronDown size={14} style={{ opacity: 0.6, marginLeft: '1px' }} />
                   )}
-                  {/* Subtle active underline dot indicator */}
                   {isActive && (
                     <span style={{
                       position: 'absolute',
@@ -136,7 +138,7 @@ export default function Header({ activeTab, setActiveTab, onOpenGuide }) {
             })}
           </nav>
 
-          {/* Right: Clean 3-Bar Hamburger Menu Button matching reference */}
+          {/* Right: Clean 3-Bar Hamburger Menu Button */}
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <button
               type="button"
@@ -148,14 +150,14 @@ export default function Header({ activeTab, setActiveTab, onOpenGuide }) {
                 justifyContent: 'center',
                 alignItems: 'center',
                 gap: '4px',
-                width: '38px',
-                height: '38px',
+                width: '40px',
+                height: '40px',
                 borderRadius: '10px',
                 background: 'transparent',
                 border: 'none',
                 cursor: 'pointer',
                 padding: '6px',
-                transition: 'all 0.2s ease'
+                transition: 'background-color 0.2s ease'
               }}
               onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(0, 0, 0, 0.06)'}
               onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
@@ -167,6 +169,32 @@ export default function Header({ activeTab, setActiveTab, onOpenGuide }) {
           </div>
         </div>
       </header>
+
+      {/* ── Mobile Bottom Tab Navigation (hidden during active quiz session) ── */}
+      {!hideMobileBottomNav && (
+        <nav className="mobile-bottom-nav" aria-label="Điều hướng di động">
+          {NAV_TABS.map(tab => {
+            const isActive = activeTab === tab.id;
+            const IconComp = tab.Icon;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`mobile-nav-item ${isActive ? 'active' : ''}`}
+              >
+                <span className="mobile-nav-icon">
+                  <IconComp size={20} strokeWidth={isActive ? 2.4 : 1.9} />
+                </span>
+                <span>{tab.shortLabel}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       {/* ── Mobile Slide-In Drawer ────────────────────────────────────────── */}
       <div
@@ -201,9 +229,10 @@ export default function Header({ activeTab, setActiveTab, onOpenGuide }) {
           </button>
         </div>
 
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
           {NAV_TABS.map(tab => {
             const isActive = activeTab === tab.id;
+            const IconComp = tab.Icon;
             return (
               <button
                 key={tab.id}
@@ -211,13 +240,14 @@ export default function Header({ activeTab, setActiveTab, onOpenGuide }) {
                 onClick={() => {
                   setActiveTab(tab.id);
                   setMobileMenuOpen(false);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  padding: '10px 12px',
-                  borderRadius: '10px',
+                  padding: '12px 14px',
+                  borderRadius: '12px',
                   border: 'none',
                   fontSize: '15px',
                   fontWeight: isActive ? 700 : 500,
@@ -227,7 +257,10 @@ export default function Header({ activeTab, setActiveTab, onOpenGuide }) {
                   textAlign: 'left'
                 }}
               >
-                <span>{tab.label}</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <IconComp size={18} />
+                  <span>{tab.label}</span>
+                </span>
                 {isActive && <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#0084FF' }} />}
               </button>
             );
@@ -243,7 +276,7 @@ export default function Header({ activeTab, setActiveTab, onOpenGuide }) {
             }}
             style={{
               width: '100%',
-              padding: '10px 16px',
+              padding: '12px 16px',
               borderRadius: '14px',
               background: 'rgba(0, 132, 255, 0.08)',
               color: '#0084FF',
@@ -269,7 +302,7 @@ export default function Header({ activeTab, setActiveTab, onOpenGuide }) {
             }}
             style={{
               width: '100%',
-              padding: '10px 16px',
+              padding: '12px 16px',
               borderRadius: '14px',
               background: '#0084FF',
               color: '#ffffff',
@@ -283,7 +316,7 @@ export default function Header({ activeTab, setActiveTab, onOpenGuide }) {
               cursor: 'pointer'
             }}
           >
-            <span>Bắt Đầu Luyện Thi</span>
+            <span>Bắt Đầu Ôn Tập</span>
             <ArrowRight size={16} />
           </button>
         </div>

@@ -19,6 +19,7 @@ import {
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
   const [showGuideModal, setShowGuideModal] = useState(false);
+  const [isQuizSessionActive, setIsQuizSessionActive] = useState(false);
 
   // ── Shared reactive state (persisted to localStorage) ─────────────────────
   const [courses, setCourses] = useState(() => getInitialCourses());
@@ -46,8 +47,12 @@ export default function App() {
       {/* ── Unified Floating Liquid-Glass Header Across All Pages ──────── */}
       <Header
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={(tab) => {
+          setActiveTab(tab);
+          if (tab !== 'quiz') setIsQuizSessionActive(false);
+        }}
         onOpenGuide={() => setShowGuideModal(true)}
+        hideMobileBottomNav={activeTab === 'quiz' && isQuizSessionActive}
       />
 
       {/* ── Global Interactive Guide Video Modal ────────────────────────── */}
@@ -78,6 +83,7 @@ export default function App() {
               courses={courses}
               lessons={lessons}
               questions={questions}
+              onQuizActiveChange={setIsQuizSessionActive}
             />
           </div>
         )}
@@ -112,7 +118,7 @@ export default function App() {
       </main>
 
       {/* Modern Premium Footer */}
-      <footer style={{
+      <footer className="app-footer" style={{
         position: 'relative',
         zIndex: 10,
         backgroundColor: 'rgba(255, 255, 255, 0.85)',

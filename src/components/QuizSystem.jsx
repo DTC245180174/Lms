@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import {
   Clock, Flag, CheckCircle, ArrowLeft, ArrowRight, Award, AlertTriangle,
   Play, RefreshCw, Bookmark, HelpCircle, Layers, Check, Sparkles, BookOpen, ChevronRight,
@@ -23,7 +24,7 @@ function shuffleArray(arr) {
   return result;
 }
 
-export default function QuizSystem({ courses, lessons, questions, customSession, onClearCustomSession }) {
+export default function QuizSystem({ courses, lessons, questions, customSession, onClearCustomSession, onQuizActiveChange }) {
   // Test Setup State
   const [selectedCourseId, setSelectedCourseId] = useState(courses[0]?.id || "");
   const [selectedMode, setSelectedMode] = useState("REVIEW_LESSON"); // REVIEW_LESSON, REVIEW_ALL
@@ -51,6 +52,42 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
   const [showSubmitConfirmModal, setShowSubmitConfirmModal] = useState(false);
   const [showMobileMatrixModal, setShowMobileMatrixModal] = useState(false);
   const [activeSlotId, setActiveSlotId] = useState(null);
+  const touchStartRef = useRef({ x: 0, y: 0 });
+
+  // Lock background scroll when any quiz modal is open
+  useBodyScrollLock(showMobileMatrixModal || showLessonSelectModal || showHistoryModal || showSubmitConfirmModal || showClearHistoryConfirm);
+
+  // Sync active test state with parent (hides mobile bottom nav during active session)
+  useEffect(() => {
+    if (onQuizActiveChange) onQuizActiveChange(isTestActive);
+    return () => { if (onQuizActiveChange) onQuizActiveChange(false); };
+  }, [isTestActive, onQuizActiveChange]);
+
+  // Smooth scroll to top when switching question on mobile/tablet
+  useEffect(() => {
+    if (isTestActive && window.innerWidth <= 1024) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [currentIndex, isTestActive]);
+
+  const handleCardTouchStart = (e) => {
+    const t = e.changedTouches?.[0];
+    if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handleCardTouchEnd = (e) => {
+    const t = e.changedTouches?.[0];
+    if (!t) return;
+    const dx = t.clientX - touchStartRef.current.x;
+    const dy = t.clientY - touchStartRef.current.y;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      if (dx < 0 && currentIndex < activeQuestions.length - 1) {
+        setCurrentIndex(prev => prev + 1);
+      } else if (dx > 0 && currentIndex > 0) {
+        setCurrentIndex(prev => prev - 1);
+      }
+    }
+  };
 
   // Lessons for selected course
   const courseLessons = lessons.filter(l => l.courseId === selectedCourseId);
@@ -804,7 +841,12 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
         <div className="quiz-layout-grid animate-fade-in">
           
           {/* Main Question Box */}
-          <div className="lms-card quiz-main-card" style={{ boxShadow: 'var(--shadow-lg)' }}>
+          <div
+            className="lms-card quiz-main-card"
+            style={{ boxShadow: 'var(--shadow-lg)' }}
+            onTouchStart={handleCardTouchStart}
+            onTouchEnd={handleCardTouchEnd}
+          >
 
             {/* Custom session banner if exists */}
             {activeSessionMeta && (
@@ -911,6 +953,10 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
                     <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>▾</span>
                   </button>
 
+                  <span className="quiz-mobile-inline-timer" title="Thời gian ôn tập">
+                    <Clock size={14} /> {formatTime(timeLeft)}
+                  </span>
+
                   <span style={{ fontSize: '0.825rem', color: '#64748b', fontWeight: 600 }}>
                     {currentQ.type === 'SINGLE_CHOICE' ? 'Dạng 1: 1 đáp án' :
                       currentQ.type === 'MULTI_CHOICE' ? 'Dạng 1: Nhiều đáp án' :
@@ -945,7 +991,7 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
             </div>
 
             {/* Question Title Statement */}
-            <div style={{
+            <div className="quiz-question-statement" style={{
               fontSize: '1.125rem',
               fontWeight: 600,
               color: '#1e293b',
@@ -996,7 +1042,7 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
                           {opt.key}
                         </div>
 
-                        <div style={{ flex: 1, fontSize: '0.95rem', color: (isSelected || isRightOpt) ? '#0f172a' : '#475569', fontWeight: (isSelected || isRightOpt) ? 600 : 400, lineHeight: 1.65, letterSpacing: '-0.2px' }}>
+                        <div className="quiz-option-text" style={{ flex: 1, fontSize: '0.95rem', color: (isSelected || isRightOpt) ? '#0f172a' : '#475569', fontWeight: (isSelected || isRightOpt) ? 600 : 400, lineHeight: 1.65, letterSpacing: '-0.2px' }}>
                           {opt.text}
                         </div>
 
@@ -1586,12 +1632,16 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
               </div>
             )}
 
-            {/* Bottom Nav Controls */}
+            <div className="quiz-swipe-hint">
+              Vuốt trái / phải để chuyển câu nhanh • Bấm "Câu {currentIndex + 1}/{activeQuestions.length}" để mở bảng câu hỏi
+            </div>
+
+            {/* Bottom Nav Controls (Sticky bar on mobile/tablet) */}
             <div className="quiz-action-footer" style={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginTop: '3rem',
+              marginTop: '2.5rem',
               paddingTop: '1.25rem',
               borderTop: '1px solid #f1f5f9',
               flexWrap: 'wrap',
@@ -1607,6 +1657,17 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
                   <ArrowLeft size={16} /> Câu Trước
                 </button>
 
+                {currentIndex < activeQuestions.length - 1 && (
+                  <button
+                    onClick={() => setShowSubmitConfirmModal(true)}
+                    className="btn-success quiz-mobile-submit-btn"
+                    style={{ padding: '0.75rem 1rem', flex: '0 0 auto' }}
+                    title="Nộp bài"
+                  >
+                    <CheckCircle size={16} /> Nộp
+                  </button>
+                )}
+
                 {currentIndex < activeQuestions.length - 1 ? (
                   <button
                     onClick={() => setCurrentIndex(prev => prev + 1)}
@@ -1621,12 +1682,12 @@ export default function QuizSystem({ courses, lessons, questions, customSession,
                     className="btn-success"
                     style={{ padding: '0.75rem 1.5rem' }}
                   >
-                    Nộp Bài Thi <CheckCircle size={16} />
+                    Nộp Bài <CheckCircle size={16} />
                   </button>
                 )}
               </div>
 
-              <div style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>
+              <div className="quiz-footer-answered-text" style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>
                 Đã trả lời <strong style={{ color: '#4f46e5' }}>{answeredCount}</strong> / {activeQuestions.length} câu
               </div>
             </div>

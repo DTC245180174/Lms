@@ -37,10 +37,10 @@ export default function QuizResult({ result, course, mode, onRetake }) {
   const incorrectCount = reviewData.length - correctCount;
 
   return (
-    <div style={{ maxWidth: '1060px', margin: '2rem auto', padding: '0 1.25rem' }} className="animate-fade-in">
+    <div style={{ maxWidth: '1060px', margin: '2rem auto', padding: '0 1.25rem' }} className="animate-fade-in quiz-result-container">
       
       {/* ── Result Celebration Hero Card ────────────────────────────────────── */}
-      <div className="lms-card" style={{
+      <div className="lms-card quiz-result-hero" style={{
         padding: '3rem 2rem',
         textAlign: 'center',
         marginBottom: '2rem',
@@ -86,7 +86,7 @@ export default function QuizResult({ result, course, mode, onRetake }) {
         </p>
 
         {/* Big Score Gauge Badge */}
-        <div style={{
+        <div className="quiz-result-score-box" style={{
           display: 'inline-flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -102,7 +102,7 @@ export default function QuizResult({ result, course, mode, onRetake }) {
           </span>
 
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.35rem', margin: '0.25rem 0' }}>
-            <span style={{ fontSize: '3.75rem', fontWeight: 900, color: gradeColor, lineHeight: 1, letterSpacing: '-0.03em' }}>
+            <span className="quiz-result-score-value" style={{ fontSize: '3.75rem', fontWeight: 900, color: gradeColor, lineHeight: 1, letterSpacing: '-0.03em' }}>
               {scale10Score}
             </span>
             <span style={{ fontSize: '1.75rem', fontWeight: 700, color: '#94a3b8' }}>
@@ -167,7 +167,7 @@ export default function QuizResult({ result, course, mode, onRetake }) {
       </div>
 
       {/* ── Detailed Review & Explanations ──────────────────────────────────── */}
-      <div className="lms-card" style={{ padding: '2.25rem', boxShadow: 'var(--shadow-lg)' }}>
+      <div className="lms-card quiz-result-review-card" style={{ padding: '2.25rem', boxShadow: 'var(--shadow-lg)' }}>
         
         {/* Header & Filter Tabs */}
         <div style={{

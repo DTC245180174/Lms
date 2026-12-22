@@ -1,7 +1,6 @@
 /* ═════════════════════════════════════════════════════════════════════════
    LMS Modern Design System — Ultra Premium Indigo & Violet Theme
    ═════════════════════════════════════════════════════════════════════════ */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
   /* Primary & Accents */
@@ -78,19 +77,29 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   font-family: var(--font-sans);
   background-color: var(--bg-main);
-  background-image: 
+  background-image:
     radial-gradient(at 0% 0%, rgba(238, 242, 255, 0.7) 0px, transparent 50%),
     radial-gradient(at 100% 0%, rgba(245, 243, 255, 0.5) 0px, transparent 50%),
     radial-gradient(at 50% 100%, rgba(240, 253, 250, 0.4) 0px, transparent 50%);
-  background-attachment: fixed;
   color: #334155;
   line-height: 1.65;
   letter-spacing: -0.2px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none;
+}
+
+body.modal-open {
+  overflow: hidden;
+  padding-right: var(--scrollbar-width, 0px);
 }
 
 button, input, select, textarea, optgroup {
@@ -302,10 +311,16 @@ button, input, select, textarea, optgroup {
   position: relative;
 }
 
-.option-card:hover {
-  border-color: var(--primary-border);
-  background: #fafbff;
-  transform: translateX(3px);
+@media (hover: hover) {
+  .option-card:hover {
+    border-color: var(--primary-border);
+    background: #fafbff;
+    transform: translateX(3px);
+  }
+}
+
+.option-card:active {
+  transform: scale(0.988);
 }
 
 .option-card.selected {
@@ -944,3 +959,180 @@ button, input, select, textarea, optgroup {
   }
 }
 
+/* ═════════════════════════════════════════════════════════════════════════
+   MOBILE SMOOTHNESS, STICKY QUIZ CONTROLS & PERFORMANCE POLISH
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.quiz-mobile-inline-timer {
+  display: none;
+}
+
+.quiz-mobile-submit-btn {
+  display: none;
+}
+
+.quiz-swipe-hint {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  /* Hide redundant giant desktop sidebar matrix on tablet/mobile — mobile uses compact top timer + modal matrix + sticky footer */
+  .quiz-palette-sidebar {
+    display: none !important;
+  }
+
+  .quiz-mobile-inline-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    color: #4f46e5;
+    font-size: 0.8rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quiz-mobile-submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .quiz-swipe-hint {
+    display: block;
+    text-align: center;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    font-weight: 600;
+    margin-top: 1.25rem;
+  }
+
+  /* Leave room for sticky quiz bottom navigation bar */
+  .quiz-main-card {
+    padding-bottom: 1.5rem !important;
+    margin-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Sticky Bottom Quiz Action Bar (Prev / Submit / Next) */
+  .quiz-action-footer {
+    position: fixed !important;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 95;
+    margin-top: 0 !important;
+    padding: 0.7rem 0.9rem calc(0.7rem + env(safe-area-inset-bottom, 0px)) 0.9rem !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(226, 232, 240, 0.95) !important;
+    box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.5rem !important;
+  }
+
+  .quiz-action-footer .btn-group {
+    width: 100% !important;
+    display: flex !important;
+    gap: 0.55rem !important;
+  }
+
+  .quiz-action-footer .btn-group button {
+    flex: 1;
+    min-height: 46px;
+    padding: 0.65rem 0.75rem !important;
+    font-size: 0.88rem !important;
+    border-radius: 12px !important;
+  }
+
+  .quiz-footer-answered-text {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-main-content {
+    padding-top: 66px !important;
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .app-main-content.is-home {
+    padding-top: 0 !important;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .app-footer {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: #ffffff !important;
+  }
+
+  .mobile-bottom-nav {
+    height: calc(62px + env(safe-area-inset-bottom, 0px));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    will-change: transform;
+  }
+
+  .mobile-nav-item {
+    min-height: 48px;
+  }
+
+  .mobile-nav-item:active {
+    transform: scale(0.93);
+  }
+
+  /* Quiz Result mobile optimization */
+  .quiz-result-container {
+    margin: 0.5rem auto !important;
+    padding: 0 0.25rem !important;
+  }
+
+  .quiz-result-hero {
+    padding: 1.5rem 1rem !important;
+    margin-bottom: 1.25rem !important;
+  }
+
+  .quiz-result-score-box {
+    padding: 1.15rem 2rem !important;
+    border-radius: 18px !important;
+    margin-bottom: 1.25rem !important;
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .quiz-result-score-value {
+    font-size: 2.75rem !important;
+  }
+
+  .quiz-result-review-card {
+    padding: 1.15rem 0.9rem !important;
+  }
+
+  .quiz-option-text {
+    font-size: 0.92rem !important;
+    line-height: 1.55 !important;
+  }
+
+  .quiz-question-statement {
+    font-size: 1.02rem !important;
+    margin-bottom: 1.25rem !important;
+    line-height: 1.58 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
